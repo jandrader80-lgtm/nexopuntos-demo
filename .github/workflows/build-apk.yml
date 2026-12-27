@@ -5,6 +5,8 @@ on:
     paths:
       - 'nexopuntos-android-source.zip'
       - '.github/workflows/build-apk.yml'
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,3 +27,10 @@ jobs:
           path: nexopuntos-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Publish test APK as GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp nexopuntos-android/app/build/outputs/apk/debug/app-debug.apk NexoPuntos-demo.apk
+          gh release view demo-android-01 >/dev/null 2>&1 || gh release create demo-android-01 --title 'NexoPuntos demo Android 0.1' --notes 'Solo simulación. Sin clientes ni dinero reales.'
+          gh release upload demo-android-01 NexoPuntos-demo.apk --clobber
