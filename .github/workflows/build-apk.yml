@@ -18,7 +18,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build debug APK
+      - name: Build ticket demo APK
         working-directory: nexopuntos-android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
@@ -34,3 +34,17 @@ jobs:
           cp nexopuntos-android/app/build/outputs/apk/debug/app-debug.apk NexoPuntos-ticket-demo.apk
           gh release view demo-ticket-02 >/dev/null 2>&1 || gh release create demo-ticket-02 --title 'NexoPuntos demo ticket Android 0.2' --notes 'Solo simulación con datos ficticios; sin dinero ni clientes reales. Instala separada de la primera demo.'
           gh release upload demo-ticket-02 NexoPuntos-ticket-demo.apk --clobber
+      - name: Restore original demo APK link from original source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/nexo-original
+          curl -fsSL https://raw.githubusercontent.com/jandrader80-lgtm/nexopuntos-demo/b1f7d902be6b0b22b91a8d55233c69aec70faa2c/nexopuntos-android-source.zip > /tmp/nexo-original/source.zip
+          cd /tmp/nexo-original
+          unzip -o source.zip
+          cd nexopuntos-android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/NexoPuntos-demo.apk"
+          cd "$GITHUB_WORKSPACE"
+          gh release upload demo-android-01 NexoPuntos-demo.apk --clobber
