@@ -23,14 +23,14 @@ jobs:
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: NexoPuntos-demo-APK
+          name: NexoPuntos-ticket-demo-APK
           path: nexopuntos-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
-      - name: Publish test APK as GitHub release
+      - name: Publish separate ticket demo
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp nexopuntos-android/app/build/outputs/apk/debug/app-debug.apk NexoPuntos-demo.apk
-          gh release view demo-android-01 >/dev/null 2>&1 || gh release create demo-android-01 --title 'NexoPuntos demo Android 0.1' --notes 'Solo simulación. Sin clientes ni dinero reales.'
-          gh release upload demo-android-01 NexoPuntos-demo.apk --clobber
+          cp nexopuntos-android/app/build/outputs/apk/debug/app-debug.apk NexoPuntos-ticket-demo.apk
+          gh release view demo-ticket-02 >/dev/null 2>&1 || gh release create demo-ticket-02 --title 'NexoPuntos demo ticket Android 0.2' --notes 'Solo simulación con datos ficticios; sin dinero ni clientes reales. Instala separada de la primera demo.'
+          gh release upload demo-ticket-02 NexoPuntos-ticket-demo.apk --clobber
